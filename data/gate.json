@@ -1,0 +1,12 @@
+{
+  "gate_s": 33068,
+  "reference_a1_s": 33304,
+  "calibration_seeds": [
+    10000,
+    10499
+  ],
+  "check_seeds": [
+    20000,
+    20499
+  ]
+}

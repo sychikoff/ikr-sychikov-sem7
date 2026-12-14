@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "Сычиков_НИР_3.edited.docx": "18128eaa5d34bab556913ed7694a6232fc1ae1e8b17eb4d7ced146dcecefb979",
+    "Сычиков_НИР_3_Выгрузки_Business_Studio.zip": "f7eef9f8886a30c756df2868c9974a4ca4d79980d6a5b212773a23ce4931f37c"
+  },
+  "run": "001C",
+  "start": "2025-12-21T09:00:00",
+  "end": "2025-12-30T18:00:00",
+  "hours": 225,
+  "jobs": 63,
+  "duration_s": 48914,
+  "cost_rub": 1017.01,
+  "weighted_service_s": 12930.761904761905,
+  "weighted_queue_s": 35978.0
+}

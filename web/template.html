@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Альфапор · Время обработки заявки</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="36" height="36" fill="currentColor" aria-hidden="true">
+        <path d="m18 1 16 8.5-7 3.8-15.9-8.6zM8.3 6.2l16 8.6-6.3 3.4L2 9.6zM2 12.7l14.6 7.9V35L2 27zM19.4 20.6 34 12.7V27l-14.6 8z"/>
+      </svg>Альфапор
+    </div>
+    <nav aria-label="Разделы">
+      <button aria-pressed="true" id="mainTab" aria-controls="forecast">Прогноз</button>
+      <button aria-pressed="false" id="testTab" aria-controls="testing">Проверка модели</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="forecast">
+  <h1>Время обработки заявки</h1>
+  <p class="sub">От поступления заявки на перемещение груза до закрытия задания в 1С:WMS</p>
+  <div class="workspace">
+    <section class="controls">
+      <div class="row head">
+        <h2>Условия работы</h2>
+        <button id="reset"><svg width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5v4h4M2.5 6a5.7 5.7 0 1 1 .7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Сбросить</button>
+      </div>
+      <div class="row">
+        <label for="jobs">Заявок за 225 ч</label>
+        <input type="number" id="jobs" inputmode="numeric" min="40" max="160" step="1" value="63" required aria-describedby="jobsError">
+      </div>
+      <input type="range" min="40" max="160" value="63" id="jobsSlider" aria-label="Число заявок за 225 часов">
+      <div class="ends"><span>40</span><span id="day"></span><span>160</span></div>
+      <p hidden id="jobsError" class="error">Введите целое число от 40 до 160</p>
+      <div id="staff"></div>
+      <div class="row">
+        <label for="pct">Вероятность осмотра, %</label>
+        <input id="pct" type="number" inputmode="decimal" value="25.4" min="10" max="50" step="0.1" required aria-describedby="pctError">
+      </div>
+      <input type="range" min="10" max="50" step="0.1" value="25.4" id="pctSlider" aria-label="Вероятность осмотра партии в процентах">
+      <div class="ends"><span>10 %</span><span>50 %</span></div>
+      <p hidden id="pctError" class="error">Введите число от 10 до 50 с точностью до десятых</p>
+      <p class="note">На складе один контролёр ОТК. В исходном прогоне он осмотрел 16 из 63 партий.</p>
+    </section>
+    <div id="invalid" role="alert" hidden>Исправьте значения в отмеченных полях, чтобы получить прогноз.</div>
+    <div id="valid">
+      <section class="summary">
+        <div class="reading">
+          <h2>Среднее время на заявку</h2>
+          <div aria-live="polite" aria-atomic="true" id="time"></div>
+          <p id="difference"></p>
+        </div>
+        <div id="warehouse" aria-hidden="true"></div>
+      </section>
+      <section class="chart">
+        <div class="row chartHead">
+          <h2>Время при разной нагрузке</h2>
+          <div class="legend"><span>1 водитель</span><span>2 водителя</span></div>
+        </div>
+        <div id="plot" role="slider" tabindex="0" aria-label="Число заявок на графике. Нажмите на график или используйте стрелки" aria-valuemin="40" aria-valuemax="160" aria-valuenow="63">
+          <div id="curve"></div>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="axis">Заявок за 225 ч</div>
+        <p id="risk"></p>
+      </section>
+    </div>
+  </div>
+  <p class="foot">Нейросеть учитывает очередь до регистрации. Время отдельной заявки может отличаться от среднего.</p>
+</main>
+<main class="wrap" id="testing" hidden>
+  <h1>Проверка модели</h1>
+  <p class="sub">Каждый из 187 тестовых сценариев повторили четыре раза. В обучающую выборку они не входили.</p>
+  <div class="workspace">
+    <section class="controls context">
+      <h2>Сверка с НИР_3</h2>
+      <p>За 225 часов склад обработал 63 заявки. В Python на каждую ушло в среднем на 17 минут больше.</p>
+      <dl>
+        <div><dt>Business Studio</dt><dd>13 ч 35 мин</dd></div>
+        <div><dt>Python, 500 прогонов</dt><dd>13 ч 52 мин</dd></div>
+      </dl>
+      <p>В выгрузке нет графиков смен и времени поступления отдельных заявок. Задержку до регистрации оценили по НИР_3. На следующих этапах заявка ждёт, пока освободится сотрудник.</p>
+      <p>После 225 часов имитация продолжается, пока склад не закроет оставшиеся задания.</p>
+    </section>
+    <section class="evaluation">
+      <h2>Ошибки на 748 тестовых прогонах</h2>
+      <table><thead><tr><th scope="col">Метод</th><th scope="col">MAE, ч</th><th scope="col">RMSE, ч</th><th scope="col">R²</th></tr></thead><tbody id="scores"></tbody></table>
+      <p id="explanation"></p>
+      <details open>
+        <summary>Как читать таблицу</summary>
+        <p><b>MAE</b> показывает, на сколько часов в среднем ошибается модель. <b>RMSE</b> сильнее реагирует на крупные ошибки. Чем меньше эти значения, тем лучше.</p>
+        <p><b>R²</b> показывает, какую долю разброса времени объясняет модель. При R² ниже нуля прогноз по среднему даёт меньшую сумму квадратов ошибок.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<script>const DATA=__DATA__;
+__SCRIPT__</script>
+</body></html>
